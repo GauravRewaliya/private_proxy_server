@@ -77,6 +77,8 @@ function createTables(): void {
       query_params TEXT,
       body TEXT,
       headers TEXT,
+      api_key_id TEXT,
+      app_name TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (provider_id) REFERENCES providers(id)
     )
@@ -108,12 +110,29 @@ function createTables(): void {
     )
   `);
 
+  // API Keys table (v0.0.2+)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS api_keys (
+      id TEXT PRIMARY KEY,
+      proxy_auth_key TEXT UNIQUE NOT NULL,
+      app_name TEXT NOT NULL,
+      title TEXT,
+      description TEXT,
+      status TEXT DEFAULT 'active',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      expires_at DATETIME
+    )
+  `);
+
   // Create indexes for faster queries
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_requests_provider ON requests(provider_id);
     CREATE INDEX IF NOT EXISTS idx_requests_hash ON requests(request_hash);
+    CREATE INDEX IF NOT EXISTS idx_requests_api_key ON requests(api_key_id);
     CREATE INDEX IF NOT EXISTS idx_responses_request ON responses(request_id);
     CREATE INDEX IF NOT EXISTS idx_cache_hash ON request_cache(request_hash);
+    CREATE INDEX IF NOT EXISTS idx_api_keys_proxy_key ON api_keys(proxy_auth_key);
+    CREATE INDEX IF NOT EXISTS idx_api_keys_status ON api_keys(status);
   `);
 
   console.log('📊 Database tables created');
@@ -160,11 +179,3 @@ export function execute(sql: string, params?: unknown[]): { changes: number; las
   };
 }
 
-/**
- * Insert with returning ID
- */
-export function insertAndReturn<T = unknown>(sql: string, params?: unknown[]): T | null {
-  const database = getDatabase();
-  const stmt = database.prepare(sql);
-  return ((params ? stmt.get(...params) : stmt.get()) as T) || null;
-}
