@@ -1,0 +1,26 @@
+### Google Gemini API Tests
+### Configure credentials in .env: GEMINI_API_KEY, GEMINI_BASE_URL
+@base_url = http://localhost:3000
+@proxy_key = px_gemini
+@model = gemini-1.5-flash
+
+### List Models
+GET {{base_url}}/api/v1beta/models
+Authorization: Bearer {{proxy_key}}
+
+### Generate Content (Chat Completion)
+POST {{base_url}}/api/v1beta/models/{{model}}:generateContent
+Authorization: Bearer {{proxy_key}}
+Content-Type: application/json
+
+{
+  "contents": [
+    {
+      "parts": [
+        {
+          "text": "What is the capital of France?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,500 @@
+
+### Get OAuth token
+# # @name getToken
+# POST {{base_url}}/v1/oauth/token
+# Content-Type: application/json
+# Authorization: Bearer {{auth_token}}
+
+# {
+#   "grant_type": "client_credentials",
+#   "client_id": "{{client_id}}",
+#   "client_secret": "{{client_secret}}"
+# }
+
+### Store the token from previous response
+# @auth_token = {{getToken.response.body.access_token}}
+
+@pd_project_id = proj_id
+@external_user_id = user_123
+@base_url = http://localhost:3000
+@auth_token = px_pipedream
+
+### Use the token to get app info
+GET {{base_url}}/v1/apps
+Authorization: Bearer {{auth_token}}
+
+### 
+GET {{base_url}}/v1/connect/app_categories
+Authorization: Bearer {{auth_token}}
+###
+# @app_slug = serpapi
+# @app_slug = test_hello
+# @app_slug = serpdog
+# @app_slug = slack
+@app_slug = node
+## INFO: node tool and its actions list is not visible on ListApps Api but we can fetch it from Get Specific_app API
+
+### List apps with search query
+GET {{base_url}}/v1/apps?q={{app_slug}}&limit=10
+Authorization: Bearer {{auth_token}}
+
+###
+
+### Get specific app
+GET {{base_url}}/v1/apps/{{app_slug}}
+Authorization: Bearer {{auth_token}}
+
+###
+
+### List actions for SerpAPI (Pipedream v1 API)
+GET {{base_url}}/v1/connect/{{pd_project_id}}/actions?app={{app_slug}}&limit=100
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+###
+
+### List triggers for SerpAPI (Pipedream v1 API)
+GET {{base_url}}/v1/connect/{{pd_project_id}}/triggers?app={{app_slug}}&limit=100
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+# @component_slug = slack-send-message
+# @component_slug = run-node-code
+# @component_slug = google_drive-download-file
+@component_slug = dropbox-upload-file
+# @component_slug = serpapi_custom-search
+# @component_slug = d_L7svdRd4
+### Get - App Triggers - Tested
+GET {{base_url}}/v1/connect/{{pd_project_id}}/components/{{component_slug}}
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+
+
+### Run SerpAPI search action (Pipedream v1 API)
+POST {{base_url}}/v1/connect/{{pd_project_id}}/actions/run
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id": "{{external_user_id}}",
+  "id": "hello_world",
+  "configured_props": {
+    "serpapi": {
+      "authProvisionId": "auth_123"
+    },
+    "q": "coffee shops near me",
+    "engine": "google",
+    "name": "google",
+    "location": "Austin, Texas"
+  }
+}
+
+#### Run SerpDog search action (Pipedream v1 API)
+
+POST {{base_url}}/v1/connect/{{pd_project_id}}/actions/run
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id": "{{external_user_id}}",
+  "id": "serpapi-scrape-search",
+  "configured_props": {
+    "serpapi": {
+      "authProvisionId": "apn_key_123"
+    },
+    "q": "coffee shops near me",
+    "engine": "google",
+    "name": "google",
+    "location": "Austin, Texas"
+  }
+}
+### with userQuery Example
+
+### with pagination example
+
+### with dyanmic props
+####1
+##### Generate
+POST {{base_url}}/v1/connect/{{pd_project_id}}/components/props
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id":"{{external_user_id}}",
+  "id":"google_calendar-create-event",
+  "configured_props":{
+    "addType":{"__lv":{"label":"Add Detailed Event","value":"detailed"}}
+    // "addType":{"__lv":{"label":"Add Quick Event using Natural Language","value":"quick"}}
+  }
+  // ,"dynamic_props_id":"dyp_Y8Uaw4D"
+   //New value for testing /// optional as it frashly generated
+  // ,"dynamic_props_id":"dyp_REUw1J3"
+  //OLD value for testing /// optional as it frashly generated
+}
+### 1.2
+@google_calendar_auth_apn = apn_86hXoDX
+
+POST {{base_url}}/v1/connect/{{pd_project_id}}/actions/run
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id":"{{external_user_id}}",
+  "id":"google_calendar-create-event",
+  "configured_props":{
+    "googleCalendar":{"authProvisionId":"{{google_calendar_auth_apn}}"},
+    "addType":{"__lv":{"label":"Add Quick Event using Natural Language","value":"quick"}},
+    "text":"xzyyy"
+  }
+  // no pass still work's
+  // ,"dynamic_props_id":"dyp_REUw1J3"
+   // different still work's
+   //New value for testing /// optional as it frashly generated
+  ,"dynamic_props_id":"dyp_qZU5lAB"
+   //OLD value for testing /// optional as it frashly generated
+}
+
+### 1.3
+@dropbox_apn = apn_WYhdj8O
+
+POST {{base_url}}/v1/connect/{{pd_project_id}}/actions/run
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id":"{{external_user_id}}",
+  "id":"dropbox-upload-file",
+  "configured_props":{
+    "dropbox":{"authProvisionId":"{{dropbox_apn}}"},
+    "path": "",
+    "filePath": "https://m.media-amazon.com/images/I/71NnDjm816L._UF1000,1000_QL80_.jpg",
+    "name": "room2.jpg"
+  }
+}
+###
+POST {{base_url}}/v1/connect/{{pd_project_id}}/actions/run
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id":"{{external_user_id}}",
+  "id":"dropbox-upload-file",
+  "configured_props":{
+    "dropbox":{"authProvisionId":"{{dropbox_apn}}"},
+    "path": "",
+    "filePath": "/tmp/__stash/google.png",
+    "name": "room22.jpg"
+  }
+}
+### download
+@dropbox_apn = apn_WYhdj8O
+
+POST {{base_url}}/v1/connect/{{pd_project_id}}/actions/run
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id":"{{external_user_id}}",
+  "id":"dropbox-download-file-to-tmp",
+  "configured_props":{
+    "dropbox":{"authProvisionId":"{{dropbox_apn}}"},
+    "path": {
+      "__lv": {
+        "label": "/google.png",
+        "value": "/google.png"
+      }
+    }
+  },
+  "stash_id": "65fda78967b8b9f825e3b628224e2af0"
+}
+
+### 1.4
+@google_drive_apn = apn_MGhKleO
+
+POST {{base_url}}/v1/connect/{{pd_project_id}}/actions/run
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id":"{{external_user_id}}",
+  "id": "google_drive-upload-file",
+  "configured_props":{
+    "googleDrive":{"authProvisionId":"{{google_drive_apn}}"},
+    "filePath": "https://m.media-amazon.com/images/I/71NnDjm816L._UF1000,1000_QL80_.jpg"
+  },
+  "stash_id": ""
+}
+
+####2
+# variable gmail_auth_apn
+@gmail_auth_apn = app_OQYhq7
+POST {{base_url}}/v1/connect/{{pd_project_id}}/components/props
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id":"{{external_user_id}}",
+  "id":"gmail-send-email",
+  "configured_props":{
+    "bodyType":"plaintext",
+    "gmail":{"authProvisionId":"{{gmail_auth_apn}}"},
+    "inReplyTo":{"__lv":{"label":"Hi Gaurav, we noticed a new sign in to your Dropbox account","value":"1997aef14d58ed51"}},
+    "replyAll":true
+  }
+  // ,"dynamic_props_id":"dyp_8JU0MXM"
+   //New value for testing /// optional as it frashly generated
+  // ,"dynamic_props_id":"dyp_8JU0MXM"
+   //OLD value for testing /// optional as it frashly generated
+}
+####3
+# variable google_sheets_auth_apn
+@google_sheets_auth_apn = apn_MGhKo5G
+
+POST {{base_url}}/v1/connect/{{pd_project_id}}/components/props
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id":"{{external_user_id}}",
+  "id":"google_sheets-add-single-row",
+  "configured_props":{
+    "drive":"My Drive",
+    "googleSheets":{"authProvisionId":"{{google_sheets_auth_apn}}"},
+    "sheetId":{"__lv":{"label":"Arahi Testing","value":"1YEdKuI4znczi81CUWVejEpL4pGIion_lgwpOfqXpWAo"}}
+    //"worksheetId":{"__lv":{"label":"Sheet1","value":0}}
+  }
+  // ,"dynamic_props_id":"dyp_m0UkMvV"
+   //New value for testing /// optional as it frashly generated
+  // ,"dynamic_props_id":"dyp_jbUmvY7"
+   //OLD value for testing /// optional as it frashly generated
+}
+### 
+POST {{base_url}}/v1/connect/{{pd_project_id}}/components/configure
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id":"{{external_user_id}}",
+  "id":"google_sheets-add-single-row",
+  "prop_name":"worksheetId",
+  "configured_props":{
+    "googleSheets":{"authProvisionId":"{{google_sheets_auth_apn}}"}
+    ,"drive":"My Drive"
+    ,"sheetId":{"__lv":{"label":"Arahi Testing","value":"1YEdKuI4znczi81CUWVejEpL4pGIion_lgwpOfqXpWAo"}}
+    // ,"worksheetId":{"__lv":{"label":"Sheet1","value":0}}
+  },
+  "page":0
+  // ,"dynamic_props_id":"dyp_jbUmvY7"
+   //New value for testing /// optional as it frashly generated
+  // ,"dynamic_props_id":"dyp_jbUmvY7"
+   //OLD value for testing /// optional as it frashly generated
+}
+### 
+{
+  "external_user_id":"{{external_user_id}}",
+  "id":"google_sheets-add-single-row",
+  "prop_name":"drive",
+  "configured_props":{
+    "googleSheets":{"authProvisionId":"{{google_sheets_auth_apn}}"}
+  },
+  "page":0
+  ,"dynamic_props_id":"dyp_jbUmvY7"
+   //New value for testing /// optional as it frashly generated
+  // ,"dynamic_props_id":"dyp_jbUmvY7"
+   //OLD value for testing /// optional as it frashly generated
+}
+### 4
+### RUN
+### where you dont need dynamic_props {"external_user_id":"demo-56088f60-16c6-45ff-9ff6-44cab0b36ebc","id":"gitlab-list-commits","configured_props":{"gitlab":{"authProvisionId":"apn_0Whw4Bw"},"projectId":{"__lv":{"label":"gaurav.r1-group/gaurav.r1-project","value":70793635}},"refName":{"__lv":{"label":"master","value":"master"}}}}
+### slack dynamic props {"external_user_id":"demo-58318c11-bdd8-47a1-b243-930cb61f7e1b","id":"slack-send-message","configured_props":{"slack":{"authProvisionId":"apn_ZWhea1r"},"channelType":{"__lv":{"label":"Channels","value":"Channels"}},"conversation":{"__lv":{"label":"Public channel: test-user","value":"C0772SYKNN4"}},"text":"Hii","replyToThread":true,"configureUnfurlSettings":true},"dynamic_props_id":"dyp_DAUeW8y"}
+### slack {"external_user_id":"demo-58318c11-bdd8-47a1-b243-930cb61f7e1b","id":"slack-send-message","configured_props":{"slack":{"authProvisionId":"apn_ZWhea1r"},"channelType":{"__lv":{"label":"Channels","value":"Channels"}},"replyToThread":true,"configureUnfurlSettings":true,"unfurl_links":true,"unfurl_media":true,"text":"Hii","conversation":{"__lv":{"label":"Public channel: test-user","value":"C0772SYKNN4"}}},"dynamic_props_id":"dyp_qZU5a2A"}
+
+### 5 /// Dynamic props required stuff else got 
+# record not found 
+
+# variable jira-update_auth_apn
+@jira-update_auth_apn = apn_JjhXmkd
+POST {{base_url}}/v1/connect/{{pd_project_id}}/components/configure
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id":"{{external_user_id}}",
+  "id":"jira-update-issue",
+  "prop_name":"issueIdOrKey",
+  "configured_props":{
+    "app":{"authProvisionId":"{{jira-update_auth_apn}}"}
+    ,"cloudId":{"__lv":{"label":"innovalabs","value":"b1119686-84fb-4e18-b6d6-74f19b15933e"}}
+    //,"projectId":{"__lv":{"label":"ArahiAI","value":"10000"}},
+    //"issueIdOrKey":{"__lv":{"label":"ARAHIAI-99","value":"10925"}},
+    //"summary":"xyz"
+  }
+  ,"dynamic_props_id":"dyp_oQU5J8G"
+   //New value for testing /// optional as it frashly generated
+  // ,"dynamic_props_id":"dyp_oQU5J8G"
+   //OLD value for testing /// optional as it frashly generated
+}
+### simple config {"external_user_id":"demo-e604cc1b-bc7d-4511-8aab-1c3ddbb3d632","id":"jira-update-issue","prop_name":"projectId","configured_props":{"app":{"authProvisionId":"apn_arhjPpk"},"cloudId":{"__lv":{"label":"innovalabs","value":"b1119686-84fb-4e18-b6d6-74f19b15933e"}}},"page":0,"query":""}
+
+### dynamic props
+POST {{base_url}}/v1/connect/{{pd_project_id}}/components/props
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+  "external_user_id":"{{external_user_id}}",
+  "id":"jira-update-issue",
+  "configured_props":{
+    "app":{"authProvisionId":"{{jira-update_auth_apn}}"},
+    "cloudId":{"__lv":{"label":"innovalabs","value":"b1119686-84fb-4e18-b6d6-74f19b15933e"}},
+    "projectId":{"__lv":{"label":"ArahiAI","value":"10000"}},
+    "issueIdOrKey":{"__lv":{"label":"ARAHIAI-99","value":"10925"}},
+    "summary":"xyz"
+  }
+  ,"dynamic_props_id":"dyp_weUqL0A"
+  //New value for testing /// optional as it frashly generated
+  // "dynamic_props_id":"dyp_oQU5J8G" //OLD value for testing /// optional as it frashly generated
+}
+
+
+# ### Generate Token with link to connect with app - Tested
+# # @name connectionToken
+# POST {{base_url}}/v1/connect/{{pd_project_id}}/tokens
+# Content-Type: application/json
+# Authorization: Bearer {{auth_token}}
+# X-PD-Environment: development
+
+# {
+#   "external_user_id": "{{external_user_id}}"
+# }
+# ### Store the token from previous response
+# @connection_token = {{connectionToken.response.body.token}}
+
+# ###
+# GET {{base_url}}/v1/connect/{{pd_project_id}}/auth/oauth/slack/start?connect_token={{connection_token}}
+# Content-Type: application/json
+# Authorization: Bearer {{auth_token}}
+# X-PD-Environment: development
+
+# ### 
+# @state=your_state_here
+# @code=your_slack_code_here
+# GET {{base_url}}/v1/connect/{{pd_project_id}}/auth/oauth/slack/callback?code=254223766679.9386751552129.07508bcfd2ac416a8d2ac2c628ce7d25906ece4ec4fe192cd36eb0c25b3b2884&state=user_123_1755594037994_0g2ube
+# Content-Type: application/json
+# Authorization: Bearer {{auth_token}}
+# X-PD-Environment: development
+# {
+# }
+
+# ### for "keys" type auth creation
+# POST {{base_url}}/v1/connect/accounts
+# Content-Type: application/json
+# Authorization: Bearer {{auth_token}}
+# X-PD-Environment: development
+
+# {
+#   "app_slug": "serpapi",
+#   "cfmap_json": "{\"api_key\": \"your_api_key_here\"}",
+#   "connect_token": "{{connection_token}}"
+# }
+# ### 
+# @app_slug = slack
+# GET {{base_url}}/v1/connect/{{pd_project_id}}/accounts?app={{app_slug}}&include_credentials=true
+# Content-Type: application/json
+# Authorization: Bearer {{auth_token}}
+# X-PD-Environment: development
+
+# {
+  
+# }
+
+
+
+# ### data: [{id: apn_..., name: .. ,updated_at: , created_at: .. ,healthy: true, external_id: .. , app: ..}] , page_info: []
+# @apn_key = apn_vMhj8nE
+# @external_user_id = b3b6e4ef-a3b1-4c80-ad9f-b5d60f5f09f3
+
+# ### Get App Connected Accounts with sepcific app account or all by remove last ID from URL - Tested
+# GET {{base_url}}/v1/connect/{{pd_project_id}}/accounts/{{apn_key}}
+# Content-Type: application/json
+# Authorization: Bearer {{auth_token}}
+# X-PD-Environment: development
+
+# {
+#   "external_user_id": "{{external_user_id}}",
+#   "app": "slack",
+#   "include_credentials": true
+# }
+# ####
+
+# GET {{base_url}}/v1/connect/{{pd_project_id}}/accounts?app={{app_slug}}&external_user_id={{external_user_id}}&include_credentials=true
+# Content-Type: application/json
+# Authorization: Bearer {{auth_token}}
+# X-PD-Environment: development
+# // is required params??
+
+# ### Delete the App Account - Tested
+# DELETE {{base_url}}/v1/connect/{{pd_project_id}}/accounts/{{apn_key}}
+# Content-Type: application/json
+# Authorization: Bearer {{auth_token}}
+# X-PD-Environment: development
+
+# ### EXTRA
+
+
+# ### View recent runs
+# GET {{base_url}}/admin_logs/runs
+
+
+# ### Test with invalid endpoint (should return 404)
+# GET {{base_url}}/invalid/endpoint
+
+
+
+## error: param is missing or the value is empty: external_user_id
+## error: "Unauthorized" // if wrong external_user_id // or may need to pass /{{pd_project_id}}/
+## "error": "record not found" // wrong dynamic id
+
+#### file download
+POST {{base_url}}/v1/connect/{{pd_project_id}}/components/props
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+X-PD-Environment: development
+
+{
+"external_user_id":"{{external_user_id}}",
+"id":"google_drive-download-file",
+"configured_props":{
+"googleDrive":{"authProvisionId":"apn_jyhKbx4"},
+"fileId":{
+"__lv":{
+"label":"important files > mcp-hot.jpg",
+"value":"16nlbFcgtgZkxLLMT2DcnBrEeQXQSriLw"
+}
+},
+"filePath":"/tmp/mcp.png"
+},
+"stash_id":""
+}
+
+###
+
+curl --request GET \
+  --url 'https://api.pipedream.com/v1/connect/proj_zNsg4Me/deployed-triggers?external_user_id=53743df8-0329-4bba-a71b-f352c89da2c1' \
+  --header 'Authorization: Bearer {{auth_token}}' \
+  --header 'x-pd-environment: development'

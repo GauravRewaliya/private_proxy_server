@@ -1,0 +1,121 @@
+### Hyperbrowser Environment Variables
+@apiKey = px_hyperbrowser
+@baseUrl = http://localhost:3000
+
+### The following variables will be populated dynamically after the first execution of each request
+### @profileId = 
+### @loginSessionId = 
+### @AISessionId = 
+
+
+### ------------------------------------------------------------------
+### 1. CREATE PROFILE (Endpoint: /api/profile)
+### This creates a reusable container for cookies, cache, and other browser state.
+POST {{baseUrl}}/profile
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{
+  "name": "TicketBookingProfile-{{$datetime iso8601}}"
+}
+
+### Response will contain 'id'.
+### @name profile-creation
+### @ref profileId
+### ------------------------------------------------------------------
+
+@profileId = 650cc2e5-ac83-4b3f-ab9c-6a508ee718da
+
+### ------------------------------------------------------------------
+### 2. START SESSION FOR MANUAL LOGIN (Endpoint: /api/session)
+# https://www.hyperbrowser.ai/docs/api-reference/create-new-session#body-device
+### Starts a session, linking the profile and setting it to persist changes.
+# @name createSessionRequest
+POST {{baseUrl}}/session
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{
+  "profile": {
+    "id": "{{profileId}}",
+    "persistChanges": true
+  },
+  "url": "https://staging.arahi.ai",
+  "timeoutMinutes": 5,
+  "enableWebRecording": false,
+  "enableVideoWebRecording": false
+}
+
+### Response will contain 'id' and 'liveUrl'. 
+### (Manual Step: Open 'liveUrl', log in manually, then run Step 3.)
+### @name login-session-start
+### @ref loginSessionId
+### ------------------------------------------------------------------
+
+@loginSessionId = {{createSessionRequest.response.body.id}}
+###
+### It ensures your login cookies are saved to the profile.
+GET {{baseUrl}}/session/{{loginSessionId}}
+x-api-key: {{apiKey}}
+
+### ------------------------------------------------------------------
+### 3. STOP LOGIN SESSION (CRUCIAL to save profile state) (Endpoint: /api/session/{id}/stop)
+### This must be run after you manually log in via the 'liveUrl' from Step 2.
+### It ensures your login cookies are saved to the profile.
+PUT {{baseUrl}}/session/{{loginSessionId}}/stop
+x-api-key: {{apiKey}}
+
+### @name login-session-stop
+### ------------------------------------------------------------------
+
+
+### ------------------------------------------------------------------
+### 4. HYPERAGENT TASK (Search & Add to Cart) (Endpoint: /api/task/hyper-agent)
+### Starts a *new* session implicitly, reusing the authenticated profile.
+### The HyperAgent performs the search and adds the ticket to the cart.
+POST {{baseUrl}}/task/hyper-agent
+Content-Type: application/json
+x-api-key: {{apiKey}}
+
+{
+  "task": "go to staging.arahi.ai give me details of all market place agents",
+  "sessionOptions": {
+    "profile": {
+      "id": "{{profileId}}",
+      "persistChanges": false
+    },
+    "timeoutMinutes": 5
+  }
+}
+
+### Response will contain 'jobId' and 'liveUrl'. 
+### (Manual Step: Open this 'liveUrl' to see the session post-AI-task, verify the cart, and complete payment.)
+### Note: This API starts the job. You will need a separate call (not in this flow) to check the status and retrieve the final session ID if the HyperAgent completes the task. Assuming the 'liveUrl' is the key here.
+
+### @name ai-task-start
+### ------------------------------------------------------------------
+
+### Note: The HyperAgent task response gives a 'jobId'. In a production workflow, you'd poll
+### the status endpoint. For this manual test, the 'liveUrl' provided in the response is assumed
+### to be the link you can click to view the session after the AI finishes its work.
+
+### Since the HyperAgent task starts the session *for* you, you will need the specific session ID
+### created by that task to stop it. If the API doesn't return the Session ID directly, you'll need
+### to check the HyperAgent job status to retrieve it. For simplicity in this `.http` file,
+### we will assume you retrieve the final session ID manually and put it into the @AISessionId variable.
+
+### ------------------------------------------------------------------
+### 5. STOP FINAL SESSION (After Manual Payment) (Endpoint: /api/session/{id}/stop)
+### You will open the 'liveUrl' from the previous step, perform the payment manually,
+### then execute this final request to end the cloud session.
+PUT {{baseUrl}}/session/{{AISessionId}}/stop
+x-api-key: {{apiKey}}
+
+### @name ai-session-stop
+### ------------------------------------------------------------------
+
+
+### ------------------------------------------------------------------
+### (Optional) CLEANUP: Delete the Profile (Endpoint: /api/profile/{id})
+DELETE {{baseUrl}}/profile/{{profileId}}
+x-api-key: {{apiKey}}

@@ -1,0 +1,27 @@
+### Apify API Tests
+### Configure credentials in .env: APIFY_API_KEY, APIFY_BASE_URL
+@base_url = http://localhost:3000
+@proxy_key = px_apify
+@actor_id = apify/web-scraper
+
+### Get Actor Info
+GET {{base_url}}/api/v2/acts/{{actor_id}}
+Authorization: Bearer {{proxy_key}}
+
+### List Actors
+GET {{base_url}}/api/v2/acts
+Authorization: Bearer {{proxy_key}}
+
+### Create Actor Run
+POST {{base_url}}/api/v2/acts/{{actor_id}}/runs
+Authorization: Bearer {{proxy_key}}
+Content-Type: application/json
+
+{
+  "startUrls": [
+    {
+      "url": "https://example.com"
+    }
+  ],
+  "pageFunction": "return $('title').text();"
+}

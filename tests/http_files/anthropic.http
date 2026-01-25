@@ -1,0 +1,25 @@
+### Anthropic Claude API Tests
+### Configure credentials in .env: ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL
+@base_url = http://localhost:3000
+@proxy_key = px_anthropic
+@model = claude-3-5-sonnet-20241022
+
+### List Models
+GET {{base_url}}/api/v1/models
+Authorization: Bearer {{proxy_key}}
+
+### Messages API
+POST {{base_url}}/api/v1/messages
+Authorization: Bearer {{proxy_key}}
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "max_tokens": 1024,
+  "messages": [
+    {
+      "role": "user",
+      "content": "What is the capital of France?"
+    }
+  ]
+}

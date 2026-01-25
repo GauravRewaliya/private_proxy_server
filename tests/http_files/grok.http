@@ -1,0 +1,28 @@
+@base_url = http://localhost:3000
+@apikey = px_grok
+@model = grok-3-mini
+@reasoning_effort = high
+@stream = false
+@system_message = You are a highly intelligent AI assistant.
+@user_message = What is 101 * 3?
+
+### Chat Completion
+POST {{base_url}}/v1/chat/completions
+Content-Type: application/json
+Authorization: Bearer {{apikey}}
+
+{
+  "model": "{{model}}",
+  "reasoning_effort": "{{reasoning_effort}}",
+  "stream": false,
+  "messages": [
+    {
+      "role": "system",
+      "content": "{{system_message}}"
+    },
+    {
+      "role": "user",
+      "content": "{{user_message}}"
+    }
+  ]
+}

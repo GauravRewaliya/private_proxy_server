@@ -1,0 +1,24 @@
+### OpenAI API Tests
+### Configure credentials in .env: OPENAI_API_KEY, OPENAI_BASE_URL
+@base_url = http://localhost:3000
+@proxy_key = px_openai
+@model = gpt-4o-mini
+
+### List Models
+GET {{base_url}}/api/v1/models
+Authorization: Bearer {{proxy_key}}
+
+### Chat Completion
+POST {{base_url}}/api/v1/chat/completions
+Authorization: Bearer {{proxy_key}}
+Content-Type: application/json
+
+{
+  "model": "{{model}}",
+  "messages": [
+    {
+      "role": "user",
+      "content": "What is the capital of France?"
+    }
+  ]
+}

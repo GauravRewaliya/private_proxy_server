@@ -1,0 +1,18 @@
+### SerpAPI (Google Search) Tests
+### Configure credentials in .env: SERPAPI_API_KEY, SERPAPI_BASE_URL
+@base_url = http://localhost:3000
+@proxy_key = px_serpapi
+@query = python programming
+@engine = google
+
+### Search (GET)
+GET {{base_url}}/api/search?q={{query}}&engine={{engine}}
+Authorization: Bearer {{proxy_key}}
+
+### Search with location
+GET {{base_url}}/api/search?q={{query}}&location=New%20York&engine={{engine}}
+Authorization: Bearer {{proxy_key}}
+
+### Search with language
+GET {{base_url}}/api/search?q={{query}}&gl=us&engine={{engine}}
+Authorization: Bearer {{proxy_key}}
