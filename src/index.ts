@@ -8,10 +8,15 @@ import { Router } from './routes/router';
 import { healthHandler, proxyHandler } from './routes/proxy-handler';
 import { proxyMiddleware, initializeVariables } from './middleware/proxy';
 import { logStartup } from './utils/startup-log';
+import { logIncomingRequest, logResponse, log404, logError } from './middleware/request-logger';
+import { initializeDatabase } from './services/db';
 import { registerAdminRoutes } from './admin/admin-routes';
 
 // Initialize variables from environment at startup
 const variables = initializeVariables();
+
+// Initialize database for request/response logging
+initializeDatabase();
 
 // Initialize router
 const router = new Router();
@@ -43,12 +48,28 @@ async function handleRequest(req: Request): Promise<Response> {
   // Apply proxy middleware
   const state = proxyMiddleware(req, variables);
 
+  // Log incoming request
+  logIncomingRequest(req, state);
+
   try {
     // Route request
     const response = await router.handle(req, state);
 
+    // Log response
+    const duration = Date.now() - startTime;
+
+    if (response.status === 404) {
+      log404(req);
+    } else {
+      logResponse(req, response, duration, state);
+    }
+
     return response;
   } catch (error) {
+    // Log error
+    logError(req, error as Error, state);
+
+    // Return 500 error response
     return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
