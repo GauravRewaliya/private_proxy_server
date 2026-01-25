@@ -1,8 +1,30 @@
 {
   "name": "self_proxy_server",
-  "module": "index.ts",
+  "version": "0.0.2",
+  "description": "High-performance API proxy with dynamic API key management, intelligent caching, and multi-provider support",
+  "keywords": [
+    "proxy",
+    "api",
+    "gateway",
+    "bun",
+    "api-key-management",
+    "request-caching",
+    "credential-management",
+    "multi-provider"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GauravRewaliya/private_proxy_server"
+  },
+  "homepage": "https://github.com/GauravRewaliya/private_proxy_server#readme",
+  "module": "src/index.ts",
   "type": "module",
   "private": true,
+  "engines": {
+    "bun": ">=1.0.0"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },
@@ -12,6 +34,7 @@
   "scripts": {
     "dev": "bun run --watch src/index.ts",
     "start": "bun run src/index.ts",
-    "test": "bun test"
+    "test": "bun test",
+    "build": "bun build src/index.ts --outdir dist --minify"
   }
 }

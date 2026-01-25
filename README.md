@@ -53,6 +53,7 @@ Think of it as a controlled gateway for all your API calls with built-in observa
 - **Admin Dashboard**: Web UI for monitoring requests, responses, and statistics
 - **Session Authentication**: Secure admin area with session token validation
 - **SQLite Persistence**: All logs, metrics, and cache stored locally
+- **Dynamic API Keys** (v0.0.2): Generate keys per application, track usage by app, revoke instantly
 
 ### 📊 Logging & Observability
 
@@ -170,7 +171,8 @@ self_proxy_server/
 
 - **[Getting Started Guide](./docs/GETTING_STARTED.md)** - Step-by-step setup instructions
 - **[Configuration Reference](./docs/config/SETUP.md)** - Complete config options and provider setup
-- **[v0.0.1 Release Notes](./docs/versions/v0.0.1.md)** - What's in this version
+- **[v0.0.2 Release Notes](./docs/versions/v0.0.2.md)** - Latest version with API key management (IN DEV)
+- **[v0.0.1 Release Notes](./docs/versions/v0.0.1.md)** - Initial release
 
 ---
 
@@ -356,9 +358,18 @@ Client Request → Router → Middleware → Cache Check
 
 ## Version History
 
-See [Version History](./docs/versions/v0.0.1.md) for details.
+- **[v0.0.2](./docs/versions/v0.0.2.md)** - API Key Management (IN DEVELOPMENT)
+  - Dynamic API key generation per application
+  - DIRECT_ACCESS restriction setting
+  - Request tracking by API key
+  - Logs grouped by app and key
+  - Better security and auditability
 
-- **v0.0.1** - Initial release (Jan 2025)
+- **[v0.0.1](./docs/versions/v0.0.1.md)** - Initial Release (Jan 2025)
+  - Core proxy functionality
+  - Multi-provider support
+  - Request caching and deduplication
+  - Admin dashboard with authentication
 
 ---
 

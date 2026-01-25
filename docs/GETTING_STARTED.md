@@ -9,6 +9,7 @@ Welcome to Self Proxy Server! This guide will help you set up and run the proxy 
 - [Running the Server](#running-the-server)
 - [First Request](#first-request)
 - [Admin Panel](#admin-panel)
+- [API Keys (v0.0.2+)](#api-keys)
 - [Common Tasks](#common-tasks)
 - [Troubleshooting](#troubleshooting)
 
@@ -221,6 +222,118 @@ Click "View Logs" to see detailed request/response history:
 ### Logout
 
 Click "Logout" to destroy your session and clear the cookie.
+
+---
+
+## API Keys (v0.0.2+)
+
+> ✨ **New in v0.0.2:** Generate unique API keys per application for better tracking and security.
+
+### Why Use API Keys?
+
+```
+Without API Keys:
+- Can't tell which app made the request
+- Hard to revoke access per app
+- No application-level tracking
+
+With API Keys:
+- Know exactly which app made each request
+- Revoke access to specific app instantly
+- Track usage per application
+- Better security and auditability
+```
+
+### Generate Your First API Key
+
+**Step 1: Go to API Keys Section**
+
+```
+Admin Dashboard → API Keys tab
+```
+
+**Step 2: Click "Generate New Key"**
+
+```
+Form fields:
+- App Name: "My Chat App"
+- Description: "ChatGPT-like app for customers"
+- Allowed Providers: [select or leave blank for all]
+
+Click: "Generate Key"
+```
+
+**Step 3: Copy the Key**
+
+```
+⚠️ SAVE THIS IMMEDIATELY - You won't see it again!
+
+API Key: sk_proxy_abc123def456ghi789jkl012mno
+Key ID: sk_proxy_abc123def456
+Created: 2025-01-25 10:30 UTC
+```
+
+**Step 4: Use in Requests**
+
+```bash
+curl -X POST http://localhost:3000/v1/chat/completions \
+  -H "Authorization: Bearer sk_proxy_abc123def456ghi789jkl012mno" \
+  -H "Content-Type: application/json" \
+  -d '{...}'
+```
+
+### Restrict Direct Provider Access (Optional)
+
+To require API keys and block direct provider key access:
+
+```env
+DIRECT_ACCESS=false
+```
+
+With this setting:
+- ✅ Generated API keys work
+- ❌ Direct provider keys (px_openai, etc.) don't work
+- ✅ Better security and tracking
+
+### View Usage by API Key
+
+**Admin Dashboard:**
+
+```
+Logs tab → Filter by "API Key ID"
+
+See:
+- Which app made the request
+- When it was made
+- Which provider was used
+- Response time and status
+```
+
+### Revoke an API Key
+
+If an app is compromised or no longer needed:
+
+```
+Admin Dashboard → API Keys
+Find the key → Click "Revoke"
+Confirm deletion
+
+Immediately:
+- All requests with that key get 401
+- That app loses access
+- Generate new key when ready
+```
+
+### More Details on API Keys
+
+For complete information on API keys, see **[v0.0.2 Release Notes](./versions/v0.0.2.md)** which covers:
+- Generating keys via admin API
+- Using keys in code
+- Key rotation strategies
+- Zero-downtime key updates
+- Monitoring usage
+- Multi-app setup
+- Security best practices
 
 ---
 

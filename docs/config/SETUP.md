@@ -52,6 +52,62 @@ KEY_WITH_EQUALS=value=with=equals
 
 ---
 
+## API Key Management (v0.0.2+)
+
+### DIRECT_ACCESS
+
+Default: `true` (backward compatible)
+
+Control whether direct provider key access is allowed:
+
+```env
+DIRECT_ACCESS=true   # Allow both: px_openai and sk_proxy_... keys work
+DIRECT_ACCESS=false  # Require generated keys: only sk_proxy_... works
+```
+
+**When to use `DIRECT_ACCESS=false` (recommended for production):**
+- Multiple applications using your proxy
+- Need to track usage per application
+- Want to revoke access to specific apps
+- Security-first setup
+
+**Example:**
+
+```env
+# Secure production setup
+DIRECT_ACCESS=false
+
+# Generate API keys from admin panel
+# Only generated keys (sk_proxy_...) will work
+# Use one key per application
+```
+
+### API_KEY_PREFIX
+
+Default: `sk_proxy_`
+
+Customize the prefix for generated API keys:
+
+```env
+API_KEY_PREFIX=sk_proxy_  # Generates: sk_proxy_abc123...
+API_KEY_PREFIX=app_key_   # Generates: app_key_abc123...
+API_KEY_PREFIX=key_       # Generates: key_abc123...
+```
+
+### API_KEY_LENGTH
+
+Default: `32`
+
+Length of the random part of generated keys (not including prefix):
+
+```env
+API_KEY_LENGTH=32  # Default: 32 random characters
+API_KEY_LENGTH=48  # Longer: 48 random characters
+API_KEY_LENGTH=16  # Shorter: 16 random characters
+```
+
+---
+
 ## Server Configuration
 
 ### PORT
@@ -496,7 +552,50 @@ Example:
 
 ---
 
-## Environment File Example
+## Environment File Examples
+
+### Basic Setup (v0.0.1 compatible)
+
+```env
+# Server
+PORT=3000
+HOST=localhost
+
+# Admin Panel
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=secure_password_123
+
+# OpenAI
+OPENAI_BASE_URL=https://api.openai.com
+OPENAI_KEY=sk-your-key
+```
+
+### Production Setup with API Keys (v0.0.2+)
+
+```env
+# Server
+PORT=3000
+HOST=0.0.0.0
+
+# Admin Panel
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=super_secure_password_123456
+
+# API Key Management (v0.0.2+)
+DIRECT_ACCESS=false              # Require generated API keys
+API_KEY_PREFIX=sk_proxy_         # Generated key format
+API_KEY_LENGTH=32                # Random part length
+
+# Providers
+OPENAI_BASE_URL=https://api.openai.com
+OPENAI_KEY=sk-your-key
+GEMINI_BASE_URL=https://generativelanguage.googleapis.com
+GEMINI_KEY=your-key
+ANTHROPIC_BASE_URL=https://api.anthropic.com
+ANTHROPIC_KEY=sk-ant-your-key
+```
+
+### Full Example with All Providers
 
 Complete `.env` example with multiple providers:
 
