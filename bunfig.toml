@@ -1,0 +1,26 @@
+# Bun Configuration
+# Documentation: https://bun.sh/docs/runtime/bunfig
+
+[dev]
+# Hot reload on file changes
+hot = true
+
+# Show detailed logs
+debug = false
+
+[build]
+# Production-ready build settings
+minify = true
+sourcemap = "linked"
+
+[test]
+# Testing configuration
+preload = []
+root = "."
+
+[define]
+# Global constants available at compile time
+# Example: "process.env.NODE_ENV" = "\"production\""
+
+[nativeModules]
+# Enable native modules if needed

@@ -158,22 +158,24 @@ export async function substituteVariables(
 }
 
 /**
+ * TODO: Remain unused // May use in future
  * Get a variable value by key
  */
-export function getVariable(
-  key: string,
-  variables: GlobalVariables
-): string | undefined {
-  return variables[key];
-}
+// export function getVariable(
+//   key: string,
+//   variables: GlobalVariables
+// ): string | undefined {
+//   return variables[key];
+// }
 
 /**
+ * TODO: Remain unused // May use in future
  * Check if variable exists and has a value
  */
-export function hasVariable(
-  key: string,
-  variables: GlobalVariables
-): boolean {
-  const value = variables[key];
-  return !!value && typeof value === 'string' && value.length > 0;
-}
+// export function hasVariable(
+//   key: string,
+//   variables: GlobalVariables
+// ): boolean {
+//   const value = variables[key];
+//   return !!value && typeof value === 'string' && value.length > 0;
+// }

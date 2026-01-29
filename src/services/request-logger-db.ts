@@ -218,17 +218,18 @@ export function logResponse(
 }
 
 /**
+ * TODO: Remain unused // May use in future
  * Get request history for a provider
  */
-export function getRequestHistory(providerId: string, limit: number = 10) {
-  return query<StoredRequest>(
-    `SELECT * FROM requests
-     WHERE provider_id = ?
-     ORDER BY created_at DESC
-     LIMIT ?`,
-    [providerId, limit]
-  );
-}
+// export function getRequestHistory(providerId: string, limit: number = 10) {
+//   return query<StoredRequest>(
+//     `SELECT * FROM requests
+//      WHERE provider_id = ?
+//      ORDER BY created_at DESC
+//      LIMIT ?`,
+//     [providerId, limit]
+//   );
+// }
 
 /**
  * Get cache statistics

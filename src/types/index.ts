@@ -14,9 +14,31 @@ export interface ProviderState {
   pathParams: Record<string, string>;  // e.g., { id: '123' }
 }
 
+export interface APIKeyState {
+  id: string;
+  key_id: string;
+  app_name: string;
+  status: 'active' | 'disabled' | 'revoked';
+}
+
 export interface RequestState {
   provider?: ProviderState;
   params?: Record<string, string>;  // Route parameters
+
+  // API Key Management (v0.0.2+)
+  api_key?: APIKeyState;
+  api_key_id?: string;
+  app_name?: string;
+  auth_error?: string;
+
+  // Admin panel
+  admin?: {
+    authenticated: boolean;
+  };
+
+  // Request context
+  path?: string;
+
   [key: string]: any;
 }
 

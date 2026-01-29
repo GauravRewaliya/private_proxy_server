@@ -75,23 +75,24 @@ export function destroySession(token: string): void {
 }
 
 /**
+ * TODO: Remain unused // May use in future
  * Cleanup expired sessions (run periodically)
  */
-export function cleanupExpiredSessions(): void {
-  const now = Date.now();
-  let cleanedCount = 0;
-
-  for (const [token, expiryTime] of sessions.entries()) {
-    if (now > expiryTime) {
-      sessions.delete(token);
-      cleanedCount++;
-    }
-  }
-
-  if (cleanedCount > 0) {
-    console.log(`🧹 Cleaned up ${cleanedCount} expired admin sessions`);
-  }
-}
+// export function cleanupExpiredSessions(): void {
+//   const now = Date.now();
+//   let cleanedCount = 0;
+//
+//   for (const [token, expiryTime] of sessions.entries()) {
+//     if (now > expiryTime) {
+//       sessions.delete(token);
+//       cleanedCount++;
+//     }
+//   }
+//
+//   if (cleanedCount > 0) {
+//     console.log(`🧹 Cleaned up ${cleanedCount} expired admin sessions`);
+//   }
+// }
 
 /**
  * Extract session token from cookie header

@@ -8,6 +8,7 @@ import type { RequestState } from '../types/index';
 import { adminAuthMiddleware } from './admin-middleware';
 import { validateCredentials, createSession, destroySession, extractSessionFromCookie } from './admin-auth';
 import { getCacheStats, getRecentLogsWithProvider } from '../services/request-logger-db';
+import { adminAPIKeysHandler } from './admin-api-keys';
 
 /**
  * Login page HTML
@@ -201,7 +202,8 @@ function getDashboardPageHTML(stats: any): string {
       <h1>Admin Dashboard</h1>
       <div class="nav">
         <a href="/admin/logs">View Logs</a>
-        <form method="POST" action="/admin/logout" style="margin: 0; display: inline;">
+        <a href="/admin/api-keys">API Keys</a>
+        <form method="POST" action="/admin/logout" style="margin: 0; display: inline; margin-left: auto;">
           <button type="submit">Logout</button>
         </form>
       </div>
@@ -385,12 +387,6 @@ function getLogsPageHTML(logs: any[]): string {
 </html>`;
 }
 
-/**
- * Set secure HTTP-only cookie
- */
-function setCookie(name: string, value: string, maxAge: number): void {
-  // Note: This will be set in response headers
-}
 
 /**
  * Main dashboard handler
@@ -505,9 +501,20 @@ export async function adminLogsHandler(req: Request, state: RequestState): Promi
  * Register all admin routes
  */
 export function registerAdminRoutes(router: Router): void {
+  // Dashboard & Auth
   router.get('/admin', adminDashboardHandler);
   router.get('/admin/login', adminLoginPageHandler);
   router.post('/admin/login', adminLoginHandler);
   router.post('/admin/logout', adminLogoutHandler);
+
+  // Logs
   router.get('/admin/logs', adminLogsHandler);
+
+  // API Keys Management (v0.0.2+)
+  router.get('/admin/api-keys', adminAPIKeysHandler);
+  router.post('/admin/api-keys', adminAPIKeysHandler);
+
+  // API Keys - Single key operations
+  // Using query params for simplicity: /admin/api-keys?action=get&id=sk_proxy_xxx
+  // Or direct routes if router supports path params
 }

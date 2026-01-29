@@ -1,0 +1,20 @@
+@base_url = http://localhost:3000
+@apikey = px_linkedin
+@linkedin_cookies = JSESSIONID=ABC123XYZ; li_a=ABC123; AMCVS_14215E3D5995C57C0A495C55=1; AMCV_14215E3D5995C57C0A495C55=MCIDTS|12345|MCMID.123456|MCAAMLH-1234567890|7|MCAAMB-1234567890|RKhpRz8krg2tLO6pguXWp5olkAcUniQYPHaMWWNNMns|MCOPTOUT-1234567890|NONE|IsAuthenticated|true; UserMatchHistory=AQJ+BQ==; AnalyticsSyncHistory=AQJ+BQ==; li_rm=AQEN123456; aamb=RQQoAAA==
+
+### GET User Metadata
+GET {{base_url}}/litms/api/metadata/user
+Accept: */*
+Accept-Language: en-GB,en-US;q=0.9,en;q=0.8
+Priority: u=1, i
+Referer: https://www.linkedin.com/feed/
+Sec-CH-Prefers-Color-Scheme: dark
+Sec-CH-UA: "Google Chrome";v="143", "Chromium";v="143", "Not A(Brand";v="24"
+Sec-CH-UA-Mobile: ?0
+Sec-CH-UA-Platform: "Linux"
+Sec-Fetch-Dest: empty
+Sec-Fetch-Mode: cors
+Sec-Fetch-Site: same-origin
+User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36
+Cookie: {{linkedin_cookies}}
+
